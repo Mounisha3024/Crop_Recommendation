@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart | Crop Recommendation System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#home" class="logo">🌱 AgriSmart</a>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#recommend">Crop Recommendation</a>
+            <a href="#stakeholders">Stakeholders</a>
+            <a href="#market">Market Insights</a>
+        </div>
+
+        <select id="languageSelect" aria-label="Choose language">
+            <option value="en">English</option>
+            <option value="te">తెలుగు</option>
+            <option value="hi">हिन्दी</option>
+        </select>
+    </nav>
+
+    <header id="home" class="hero">
+        <div class="hero-content">
+            <p class="hero-tag">SMART FARMING • BETTER FUTURE</p>
+            <h1>Grow Smarter with <span>AgriSmart</span></h1>
+            <p>
+                Make informed farming decisions with machine learning.
+                Discover suitable crops based on your soil and weather conditions.
+            </p>
+            <a href="#recommend" class="hero-button">Explore Crop Recommendation</a>
+        </div>
+    </header>
+
+    <main>
+
+        <section id="recommend" class="recommend-section">
+            <div class="section-heading">
+                <p class="section-tag">AI POWERED AGRICULTURE</p>
+                <h2>Find the Right Crop for Your Land</h2>
+                <p>Enter your soil nutrients and weather conditions to get recommendations.</p>
+            </div>
+
+            <form id="cropForm">
+                <div class="input-grid">
+
+                    <div class="form-group">
+                        <label for="N">Nitrogen (N)</label>
+                        <input type="number" id="N" name="N" step="any" required placeholder="Enter nitrogen value">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="P">Phosphorus (P)</label>
+                        <input type="number" id="P" name="P" step="any" required placeholder="Enter phosphorus value">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="K">Potassium (K)</label>
+                        <input type="number" id="K" name="K" step="any" required placeholder="Enter potassium value">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="temperature">Temperature (°C)</label>
+                        <input type="number" id="temperature" name="temperature" step="any" required placeholder="Enter temperature">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="humidity">Humidity (%)</label>
+                        <input type="number" id="humidity" name="humidity" step="any" required placeholder="Enter humidity">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ph">Soil pH</label>
+                        <input type="number" id="ph" name="ph" step="any" required placeholder="Enter soil pH">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rainfall">Rainfall (mm)</label>
+                        <input type="number" id="rainfall" name="rainfall" step="any" required placeholder="Enter rainfall">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="predict-button">🌾 Predict Suitable Crops</button>
+            </form>
+
+            <section id="result" class="result-section">
+                <h2>Your Crop Recommendations</h2>
+                <p id="predictionText">Your recommended crops will appear here.</p>
+                <div id="predictionCards" class="prediction-grid"></div>
+                <button id="speakButton" type="button">🔊 Speak Result</button>
+            </section>
+        </section>
+
+        <section id="stakeholders" class="info-section">
+            <div class="section-heading">
+                <p class="section-tag">OUR ECOSYSTEM</p>
+                <h2>Stakeholders</h2>
+                <p>Connecting the people and organizations involved in agriculture.</p>
+            </div>
+
+            <div class="info-grid">
+                <article class="info-card">
+                    <div class="info-icon">👨‍🌾</div>
+                    <h3>Farmers</h3>
+                    <p>Use crop recommendations to support informed farming decisions.</p>
+                </article>
+
+                <article class="info-card">
+                    <div class="info-icon">🏛️</div>
+                    <h3>Government</h3>
+                    <p>Support agricultural development and farmer welfare initiatives.</p>
+                </article>
+
+                <article class="info-card">
+                    <div class="info-icon">🧑‍🔬</div>
+                    <h3>Agricultural Experts</h3>
+                    <p>Provide agricultural knowledge and guidance to improve decisions.</p>
+                </article>
+
+                <article class="info-card">
+                    <div class="info-icon">🏪</div>
+                    <h3>Traders and Markets</h3>
+                    <p>Connect farmers with market information and crop buyers.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="market" class="info-section market-section">
+            <div class="section-heading">
+                <p class="section-tag">MARKET CONNECTION</p>
+                <h2>Agricultural Market Insights</h2>
+                <p>Explore market information to help farmers make better selling decisions.</p>
+            </div>
+           <div id="marketData" class="market-content">
+             <p id="marketPlaceholder">
+                Select "View Market Analysis" on a recommended crop to explore its historical market data.
+             </p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <h3>🌱 AgriSmart</h3>
+        <p>Technology for smarter and more sustainable agriculture.</p>
+        <p>© 2026 AgriSmart Crop Recommendation System</p>
+    </footer>
+
+</body>
+</html>

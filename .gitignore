@@ -1,0 +1,31 @@
+# Python virtual environments
+.venv/
+.venv-linux/
+venv/
+ubuntu_venv/
+
+# Environment variables and secrets
+.env
+*_key.txt
+
+# Python cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Temporary test files
+market_analysis_charts/test.txt
+market_analysis_charts/test_chart.png
+
+# AGMARKNET CAPTCHA temporary files
+agmarknet_captcha*.png
+
+# Backup files
+*_backup.*
+backup/
+
+# Unrelated notebook
+Untitled.ipynb
