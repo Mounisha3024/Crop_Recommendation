@@ -9,6 +9,7 @@ const predictionText = document.getElementById("predictionText");
 const predictionCards = document.getElementById("predictionCards");
 const speakButton = document.getElementById("speakButton");
 
+
 // Text displayed in each supported language
 const translations = {
     en: {
@@ -352,7 +353,7 @@ speakButton.addEventListener("click", function () {
 // ==========================================
 
 async function loadMarketAnalysis(cropKey) {
-
+            showDashboardSection("market");
     const marketData = document.getElementById("marketData");
 
     const messages = {
@@ -482,3 +483,435 @@ async function loadMarketAnalysis(cropKey) {
 
 // Listen for language changes
 languageSelect.addEventListener("change", changeLanguage);
+// ==========================================
+// DASHBOARD NAVIGATION
+// ==========================================
+
+function showDashboardSection(sectionId) {
+    const sections = [
+        "recommend",
+        "history",
+        "analysis",
+        "stakeholders",
+        "market",
+        "crop-management"
+    ];
+
+    const home = document.getElementById("home");
+
+    // Hide all sections first
+    sections.forEach(id => {
+        document.getElementById(id).hidden = true;
+    });
+
+    home.hidden = true;
+
+    // Show the selected section
+    if (sectionId === "home") {
+        home.hidden = false;
+    } else if (sections.includes(sectionId)) {
+        document.getElementById(sectionId).hidden = false;
+    }
+    if (sectionId === "analysis") {
+        loadPredictionAnalysis();
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// Dashboard action cards
+document.querySelectorAll(".dashboard-action").forEach(button => {
+    button.addEventListener("click", function () {
+        const target = this.dataset.target;
+        showDashboardSection(target);
+    });
+});
+
+// Navbar links
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener("click", function (event) {
+        const target = this.getAttribute("href").substring(1);
+
+        if (["home", "recommend", "history", "analysis", "stakeholders", "market", "crop-management"].includes(target)) {
+            event.preventDefault();
+            showDashboardSection(target);
+        }
+    });
+});
+
+// ==========================================
+// PREDICTION HISTORY - FETCH FROM MYSQL
+// ==========================================
+
+async function loadPredictionHistory() {
+    const historyStatus = document.getElementById("historyStatus");
+    const historyList = document.getElementById("historyList");
+
+    historyStatus.textContent = "Loading your previous predictions...";
+    historyList.innerHTML = "";
+
+    try {
+        const response = await fetch("/prediction-history?limit=10");
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve prediction history.");
+        }
+
+        const data = await response.json();
+
+        if (data.count === 0) {
+            historyStatus.textContent = "No previous predictions found.";
+            return;
+        }
+
+        historyStatus.textContent =
+            `Showing ${data.count} previous prediction(s).`;
+
+        data.predictions.forEach(prediction => {
+            const card = document.createElement("article");
+            card.className = "history-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent =
+                `🌱 ${prediction.predicted_crop}`;
+
+            const date = document.createElement("p");
+            const predictionDate = new Date(prediction.prediction_date);
+
+            date.textContent = "Date: " +
+                (isNaN(predictionDate.getTime())
+                    ? prediction.prediction_date
+                    : predictionDate.toLocaleString());
+
+            const inputs = document.createElement("p");
+            inputs.textContent =
+                `N: ${prediction.nitrogen} | ` +
+                `P: ${prediction.phosphorus} | ` +
+                `K: ${prediction.potassium}`;
+
+            const weather = document.createElement("p");
+            weather.textContent =
+                `Temperature: ${prediction.temperature}°C | ` +
+                `Humidity: ${prediction.humidity}% | ` +
+                `pH: ${prediction.ph} | ` +
+                `Rainfall: ${prediction.rainfall} mm`;
+
+            card.appendChild(heading);
+            card.appendChild(date);
+            card.appendChild(inputs);
+            card.appendChild(weather);
+
+
+            historyList.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("History error:", error);
+        historyStatus.textContent =
+            "Unable to load prediction history. Please try again.";
+    }
+}
+
+// Refresh History button
+document
+    .getElementById("refreshHistoryButton")
+    .addEventListener("click", loadPredictionHistory);
+
+
+// ==========================================
+// CROP PREDICTION ANALYSIS
+// ==========================================
+
+async function loadPredictionAnalysis() {
+    const totalElement = document.getElementById("total-predictions");
+    const cropElement = document.getElementById("most-recommended-crop");
+    const chartContainer = document.getElementById("crop-distribution-chart");
+
+    totalElement.textContent = "Loading...";
+    cropElement.textContent = "Loading...";
+    chartContainer.textContent = "Loading crop statistics...";
+
+    try {
+        const response = await fetch("/analysis");
+
+        if (!response.ok) {
+            throw new Error("Unable to load analysis data.");
+        }
+
+        const data = await response.json();
+
+        // Display summary information
+        totalElement.textContent = data.total_predictions;
+
+        cropElement.textContent = data.most_recommended_crop
+            ? getCropName(data.most_recommended_crop)
+            : "No predictions yet";
+
+        // Display crop-wise distribution
+        chartContainer.innerHTML = "";
+
+        if (!data.crop_distribution.length) {
+            chartContainer.textContent = "No prediction data available yet.";
+            return;
+        }
+
+        const maximumCount = Math.max(
+            ...data.crop_distribution.map(item => item.count),
+            1
+        );
+
+        data.crop_distribution.forEach(item => {
+            const row = document.createElement("div");
+            row.style.cssText = "margin:15px 0;";
+
+            const label = document.createElement("p");
+            label.textContent =
+                `${getCropName(item.crop)} - ${item.count} prediction(s)`;
+
+            const track = document.createElement("div");
+            track.style.cssText =
+                "width:100%;height:18px;background:#e2eadf;border-radius:10px;overflow:hidden;";
+
+            const bar = document.createElement("div");
+            const percentage = (item.count / maximumCount) * 100;
+
+            bar.style.cssText =
+                `width:${percentage}%;height:100%;background:#4b8b50;border-radius:10px;`;
+
+            track.appendChild(bar);
+            row.append(label, track);
+            chartContainer.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Analysis error:", error);
+
+        totalElement.textContent = "Unavailable";
+        cropElement.textContent = "Unavailable";
+        chartContainer.textContent =
+            "Unable to load analysis. Please try again.";
+    }
+}
+
+// ==========================================
+// CROP MANAGEMENT - CRUD OPERATIONS
+// ==========================================
+
+const cropManagementForm = document.getElementById("cropManagementForm");
+const cropManagementStatus = document.getElementById("cropManagementStatus");
+const cropList = document.getElementById("cropList");
+
+let editingCropId = null;
+
+
+// Load all crops from FastAPI
+async function loadCrops() {
+    cropList.textContent = "Loading crop records...";
+
+    try {
+        const response = await fetch("/crops");
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve crops.");
+        }
+
+        const data = await response.json();
+
+        cropList.innerHTML = "";
+
+        if (!data.crops || data.crops.length === 0) {
+            cropList.textContent = "No crops found. Add a new crop.";
+            return;
+        }
+
+        data.crops.forEach(crop => {
+            const card = document.createElement("div");
+            card.className = "info-card crop-record";
+
+            const heading = document.createElement("h3");
+            heading.textContent = crop.crop_name;
+
+            const season = document.createElement("p");
+            season.textContent = "Season: " + (crop.season || "Not specified");
+
+            const duration = document.createElement("p");
+            duration.textContent =
+                "Duration: " + (crop.duration_days || "Not specified") + " days";
+
+            const description = document.createElement("p");
+            description.textContent =
+                crop.description || "No description available.";
+
+            const editButton = document.createElement("button");
+            editButton.type = "button";
+            editButton.textContent = "Edit";
+            editButton.addEventListener("click", () => editCrop(crop));
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => deleteCrop(crop));
+
+            card.append(
+                heading,
+                season,
+                duration,
+                description,
+                editButton,
+                deleteButton
+            );
+
+            cropList.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Crop loading error:", error);
+        cropList.textContent = "Unable to load crops. Please try again.";
+    }
+}
+
+
+// Add or update a crop
+cropManagementForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const cropData = {
+        crop_name: document.getElementById("cropName").value.trim(),
+        season: document.getElementById("cropSeason").value.trim() || null,
+        duration_days:
+            document.getElementById("cropDuration").value
+                ? Number(document.getElementById("cropDuration").value)
+                : null,
+        description:
+            document.getElementById("cropDescription").value.trim() || null
+    };
+
+    const url = editingCropId
+        ? `/crops/${editingCropId}`
+        : "/crops";
+
+    const method = editingCropId ? "PUT" : "POST";
+
+    try {
+        cropManagementStatus.textContent = "Saving crop...";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(cropData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Unable to save crop.");
+        }
+
+        cropManagementStatus.textContent = result.message;
+
+        resetCropForm();
+        await loadCrops();
+
+    } catch (error) {
+        console.error("Crop save error:", error);
+        cropManagementStatus.textContent = error.message;
+    }
+});
+
+
+// Fill the form when Edit is clicked
+function editCrop(crop) {
+    editingCropId = crop.crop_id;
+
+    document.getElementById("cropName").value = crop.crop_name;
+    document.getElementById("cropSeason").value = crop.season || "";
+    document.getElementById("cropDuration").value =
+        crop.duration_days || "";
+    document.getElementById("cropDescription").value =
+        crop.description || "";
+
+    document.getElementById("cropFormHeading").textContent = "Update Crop";
+    document.getElementById("saveCropButton").textContent = "Update Crop";
+    document.getElementById("cancelCropEdit").hidden = false;
+
+    cropManagementStatus.textContent =
+        "Editing " + crop.crop_name;
+
+    document.getElementById("cropName").focus();
+}
+
+
+// Delete a crop
+async function deleteCrop(crop) {
+    const confirmed = confirm(
+        `Are you sure you want to delete ${crop.crop_name}?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        cropManagementStatus.textContent = "Deleting crop...";
+
+        const response = await fetch(`/crops/${crop.crop_id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Unable to delete crop.");
+        }
+
+        cropManagementStatus.textContent = result.message;
+
+        if (editingCropId === crop.crop_id) {
+            resetCropForm();
+        }
+
+        await loadCrops();
+
+    } catch (error) {
+        console.error("Crop deletion error:", error);
+        cropManagementStatus.textContent = error.message;
+    }
+}
+
+
+// Reset the form
+function resetCropForm() {
+    cropManagementForm.reset();
+    editingCropId = null;
+
+    document.getElementById("cropFormHeading").textContent = "Add New Crop";
+    document.getElementById("saveCropButton").textContent = "Add Crop";
+    document.getElementById("cancelCropEdit").hidden = true;
+}
+
+
+// Cancel editing
+document.getElementById("cancelCropEdit")
+    .addEventListener("click", resetCropForm);
+
+
+// Refresh crop list
+document.getElementById("refreshCropsButton")
+    .addEventListener("click", loadCrops);
+
+
+// Load crops when the management section opens
+const originalShowDashboardSection = showDashboardSection;
+
+showDashboardSection = function(sectionId) {
+    originalShowDashboardSection(sectionId);
+
+    if (sectionId === "crop-management") {
+        loadCrops();
+    }
+};

@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgriSmart | Crop Recommendation System</title>
     <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/script.js" defer></script>
+    <script src="/static/script.js?v=2" defer></script>
 </head>
 <body>
 
@@ -16,6 +17,7 @@
         <div class="nav-links">
             <a href="#home">Home</a>
             <a href="#recommend">Crop Recommendation</a>
+            <a href="#crop-management">Crop Management</a>
             <a href="#stakeholders">Stakeholders</a>
             <a href="#market">Market Insights</a>
         </div>
@@ -27,21 +29,56 @@
         </select>
     </nav>
 
-    <header id="home" class="hero">
-        <div class="hero-content">
-            <p class="hero-tag">SMART FARMING • BETTER FUTURE</p>
-            <h1>Grow Smarter with <span>AgriSmart</span></h1>
-            <p>
-                Make informed farming decisions with machine learning.
-                Discover suitable crops based on your soil and weather conditions.
-            </p>
-            <a href="#recommend" class="hero-button">Explore Crop Recommendation</a>
-        </div>
-    </header>
+    <header id="home" class="dashboard-home">
+    <div class="dashboard-welcome">
+        <p class="hero-tag">SMART FARMING • BETTER FUTURE</p>
+
+        <h1>Welcome to <span>AgriSmart</span></h1>
+
+        <p>
+            Your smart agriculture dashboard.
+            Make better farming decisions with machine learning
+            and agricultural market insights.
+        </p>
+    </div>
+
+    <div class="dashboard-actions">
+
+        <button class="dashboard-action" data-target="recommend">
+            <span>🌱</span>
+            <h3>Add New Prediction</h3>
+            <p>Get suitable crop recommendations for your land.</p>
+        </button>
+
+        <button type="button" class="dashboard-action" data-target="analysis">
+            <span>📊</span>
+            <h3>View Analysis</h3>
+            <p>Explore agricultural information and stakeholders.</p>
+        </button>
+
+        <button class="dashboard-action" data-target="history">
+            <span>📋</span>
+            <h3>Prediction History</h3>
+            <p>View your previously generated predictions.</p>
+        </button>
+
+        <button class="dashboard-action" data-target="market">
+            <span>📈</span>
+            <h3>Market Insights</h3>
+            <p>Explore historical agricultural market data.</p>
+        </button>
+        <button class="dashboard-action" data-target="crop-management">
+          <span>🌾</span>
+          <h3>Crop Management</h3>
+          <p>Add, view, update and delete crop information.</p>
+       </button>
+
+    </div>
+</header>
 
     <main>
 
-        <section id="recommend" class="recommend-section">
+        <section id="recommend" class="recommend-section" hidden>
             <div class="section-heading">
                 <p class="section-tag">AI POWERED AGRICULTURE</p>
                 <h2>Find the Right Crop for Your Land</h2>
@@ -99,41 +136,158 @@
             </section>
         </section>
 
-        <section id="stakeholders" class="info-section">
+        <!-- PREDICTION HISTORY SECTION -->
+        <section id="history" class="info-section history-section" hidden>
+
             <div class="section-heading">
-                <p class="section-tag">OUR ECOSYSTEM</p>
-                <h2>Stakeholders</h2>
-                <p>Connecting the people and organizations involved in agriculture.</p>
+                <p class="section-tag">YOUR ACTIVITY</p>
+                <h2 id="historyHeading">Prediction History</h2>
+                <p id="historyDescription">
+                    View your previously generated crop recommendations.
+                </p>
             </div>
 
-            <div class="info-grid">
-                <article class="info-card">
-                    <div class="info-icon">👨‍🌾</div>
-                    <h3>Farmers</h3>
-                    <p>Use crop recommendations to support informed farming decisions.</p>
-                </article>
-
-                <article class="info-card">
-                    <div class="info-icon">🏛️</div>
-                    <h3>Government</h3>
-                    <p>Support agricultural development and farmer welfare initiatives.</p>
-                </article>
-
-                <article class="info-card">
-                    <div class="info-icon">🧑‍🔬</div>
-                    <h3>Agricultural Experts</h3>
-                    <p>Provide agricultural knowledge and guidance to improve decisions.</p>
-                </article>
-
-                <article class="info-card">
-                    <div class="info-icon">🏪</div>
-                    <h3>Traders and Markets</h3>
-                    <p>Connect farmers with market information and crop buyers.</p>
-                </article>
+            <div class="history-actions">
+                <button id="refreshHistoryButton" type="button">
+                    🔄 Refresh History
+                </button>
             </div>
+
+            <p id="historyStatus" aria-live="polite">
+                Click refresh to view your previous predictions.
+            </p>
+
+            <div id="historyList" class="history-list"></div>
+
         </section>
 
-        <section id="market" class="info-section market-section">
+<!-- Analysis Dashboard -->
+<section id="analysis" class="info-section analysis-section" hidden>
+
+    <div class="section-heading">
+        <h2>📊 Crop Prediction Analysis</h2>
+        <p>Understand your crop recommendation statistics.</p>
+    </div>
+
+    <div class="analysis-summary">
+
+        <div class="analysis-card">
+            <h3>Total Predictions</h3>
+            <p id="total-predictions">Loading...</p>
+        </div>
+
+        <div class="analysis-card">
+            <h3>Most Recommended Crop</h3>
+            <p id="most-recommended-crop">Loading...</p>
+        </div>
+
+    </div>
+
+    <div class="analysis-chart-container">
+        <h3>Crop-wise Prediction Distribution</h3>
+        <div id="crop-distribution-chart">
+            Loading crop statistics...
+        </div>
+    </div>
+
+</section>
+
+<!-- CROP MANAGEMENT SECTION -->
+<section id="crop-management" class="info-section" hidden>
+
+    <div class="section-heading">
+        <p class="section-tag">DATABASE MANAGEMENT</p>
+        <h2>Crop Management</h2>
+        <p>Add, view, update and delete crop information.</p>
+    </div>
+
+    <!-- Add / Update Crop Form -->
+    <div class="info-card crop-management-form">
+
+        <h3 id="cropFormHeading">Add New Crop</h3>
+
+        <form id="cropManagementForm">
+
+            <label for="cropName">Crop Name</label>
+            <input
+                type="text"
+                id="cropName"
+                placeholder="Enter crop name"
+                required
+            >
+
+            <label for="cropSeason">Season</label>
+            <input
+                type="text"
+                id="cropSeason"
+                placeholder="Example: Kharif or Rabi"
+            >
+
+            <label for="cropDuration">Duration (Days)</label>
+            <input
+                type="number"
+                id="cropDuration"
+                placeholder="Enter duration in days"
+                min="1"
+            >
+
+            <label for="cropDescription">Description</label>
+            <textarea
+                id="cropDescription"
+                placeholder="Enter crop description"
+                rows="3"
+            ></textarea>
+
+            <button type="submit" id="saveCropButton">
+                Add Crop
+            </button>
+
+            <button type="button" id="cancelCropEdit" hidden>
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <p id="cropManagementStatus" aria-live="polite"></p>
+
+    </div>
+
+    <!-- Crop Records -->
+    <div class="crop-management-list">
+
+        <h3>Available Crops</h3>
+
+        <button type="button" id="refreshCropsButton">
+            Refresh Crop List
+        </button>
+
+        <div id="cropList">
+            Loading crop records...
+        </div>
+
+    </div>
+
+</section>
+<!-- END CROP MANAGEMENT SECTION -->
+
+
+        <section id="stakeholders" class="info-section" hidden>
+    <div class="section-heading">
+        <p class="section-tag">OUR PRIMARY USER</p>
+        <h2>Our Stakeholder</h2>
+        <p>AgriSmart is designed to support farmers in making informed agricultural decisions.</p>
+    </div>
+
+    <div class="info-grid">
+        <article class="info-card">
+            <div class="info-icon">👨‍🌾</div>
+            <h3>Farmer</h3>
+            <p>Uses crop recommendations, prediction history and market insights to make informed farming decisions.</p>
+        </article>
+    </div>
+</section>
+
+        <section id="market" class="info-section market-section" hidden>
             <div class="section-heading">
                 <p class="section-tag">MARKET CONNECTION</p>
                 <h2>Agricultural Market Insights</h2>
